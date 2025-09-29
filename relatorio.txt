@@ -1,0 +1,50 @@
+============================================================
+        Relatório de Análise: Processos vs. Threads
+============================================================
+
+Este relatório apresenta a análise dos dados coletados pelo benchmark de performance que compara a utilização de processos (`fork()`) e threads (`pthread`).
+
+----------------------------------------
+Resultados Obtidos
+----------------------------------------
+
+--- Benchmark com Processos (Média de 3 execuções) ---
+Unidades   | Criação (ms)         | Execução Total (ms)
+---------- | -------------------- | --------------------
+10         | 0.634                | 0.873
+50         | 2.965                | 3.220
+100        | 6.111                | 6.371
+500        | 31.337               | 32.157
+1000       | 67.955               | 69.897
+
+--- Benchmark com Threads (Média de 3 execuções) ---
+Unidades   | Criação (ms)         | Execução Total (ms)
+---------- | -------------------- | --------------------
+10         | 0.912                | 1.111
+50         | 2.255                | 2.482
+100        | 4.208                | 4.746
+500        | 18.697               | 21.652
+1000       | 38.653               | 43.525
+
+----------------------------------------
+Análise Comparativa
+----------------------------------------
+
+Os resultados obtidos demonstram claramente a superioridade das threads em cenários de alta concorrência, confirmando a teoria de sistemas operacionais.
+
+1.  **Ponto de Inflexão e Custo Inicial:**
+    Para uma quantidade muito pequena de 10 unidades, a criação de processos se mostrou marginalmente mais rápida. Isso pode ser atribuído ao custo fixo de inicialização da biblioteca `pthread` no primeiro uso, que em baixíssima escala pode superar o custo de alguns poucos `forks`, uma operação altamente otimizada pelo kernel. Este é um efeito esperado em micro-benchmarks.
+
+2.  **Escalabilidade e Performance:**
+    A partir de 50 unidades, a tendência se inverte de forma decisiva e a vantagem das threads se torna evidente. O custo de criação de processos cresce de forma muito mais acentuada. Para 1000 unidades, a criação de threads (38.653 ms) foi aproximadamente 75% mais rápida que a criação de processos (67.955 ms). Essa eficiência na criação se reflete diretamente no tempo total de execução, que também é significativamente menor para threads.
+
+3.  **Overhead do Sistema Operacional:**
+    Os dados comprovam que a chamada de sistema `fork()` possui um overhead muito maior. A necessidade de duplicar o espaço de endereçamento de memória e outras estruturas do kernel para cada processo torna-se um gargalo de performance à medida que o número de unidades aumenta. As threads, por compartilharem o mesmo espaço de memória, são muito mais "leves" para o sistema operacional criar e gerenciar.
+
+----------------------------------------
+Conclusão
+----------------------------------------
+
+Para o desenvolvimento de um sistema de alta concorrência, conforme proposto no problema, a utilização de **threads (pthread) é a escolha técnica indiscutivelmente superior**. Elas oferecem menor latência, maior escalabilidade e um tempo de execução total mais baixo.
+
+O modelo de processos seria mais adequado em cenários onde o isolamento de memória e a robustez contra falhas individuais são mais críticos do que a performance bruta. Para o objetivo de maximizar o desempenho, as threads são a solução correta.
